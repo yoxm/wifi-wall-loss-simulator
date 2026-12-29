@@ -48,24 +48,206 @@
     .wrap{width:auto}.section{background:none;border:0;padding:0}.sub{color:#444}
     #checklist li{break-inside:avoid;margin-bottom:12px} #checklist ol{margin:12px 0} #checklist .callout{background:none;border-color:#111}
   }
+
+    .lab-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 0 1rem; font-size: .82rem; font-weight: 600; }
+    .lab-nav a { display: inline-flex; align-items: center; min-height: 44px; color: #bbc4c8; text-decoration: none; }
+    .lab-nav a:first-child { color: #91dcbd; margin-right: auto; }
+    .lab-nav a:hover { color: #f4f2ed; text-decoration: underline; text-underline-offset: 4px; }
+    @media (max-width: 380px) { .lab-nav { gap: 0 .6rem; font-size: .76rem; } }
+    @media print { .lab-nav { display:none; } }
+  /* Episode workspace. Bundled inline so a saved tool works without the hub. */
+@media screen {
+  :root {
+    --lab-paper:#f5f5f0; --lab-muted:#b3bdbd; --lab-green:#94efc0;
+    --lab-line:#343c3d; --lab-panel:#1b2122; --lab-ink:#121617;
+    --lab-ease:cubic-bezier(.22,1,.36,1);
+    --green:var(--lab-green); --mint:var(--lab-green); --muted:var(--lab-muted);
+    --panel:var(--lab-panel); --line:var(--lab-line); --edge:var(--lab-line);
+    --bg:var(--lab-ink); --base:var(--lab-ink);
+    font-size:16px;
+    accent-color:var(--lab-green);
+  }
+  body {background:var(--lab-ink);color:var(--lab-paper);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+  ::selection {background:var(--lab-green);color:#101916}
+  body .lab-nav,body main,body footer.wrap,body .lab-head {
+    width:min(91%,1300px);margin-inline:auto;max-width:none;padding-inline:0;
+  }
+  body .lab-nav {min-height:70px;border-bottom:1px solid var(--lab-line);gap:20px}
+  .lab-nav a:first-child {color:var(--lab-paper);letter-spacing:-.035em;gap:9px;font-size:1.22rem;font-weight:740}
+  .lab-nav a:first-child svg {width:33px;height:28px;fill:var(--lab-green)}
+  .lab-nav a:hover {color:var(--lab-green);text-decoration:none}
+  .lab-nav a {font-size:.9rem;font-weight:530}
+  .lab-nav .issue {font:500 .75rem ui-monospace,Menlo,monospace;color:var(--lab-muted);letter-spacing:.03em;border-left:1px solid #4e5655;padding-left:14px;margin-left:5px}
+  body .lab-head {display:flex;align-items:center;justify-content:space-between;gap:14px 30px;padding-block:30px 25px;position:static;background:none;border:0;min-height:0}
+  .lab-head .lab-copy {min-width:0;flex:1}
+  body .lab-head h1 {font-size:clamp(2rem,3.85vw,3.8rem);letter-spacing:-.04em;line-height:1.08;max-width:none;text-wrap:balance;font-weight:710;margin:0;color:var(--lab-paper)}
+  .lab-head h1 em {color:var(--lab-green);font:italic 1.03em/1 Georgia,serif;letter-spacing:-.04em}
+  .lab-head .lab-deck {font-size:1rem;color:var(--lab-muted);line-height:1.5;max-width:65ch;margin:10px 0 0}
+  .lab-side {flex:0 1 auto;min-width:0;max-width:40%;text-align:right}
+  .lab-head .lab-side :is(.monitor,.meter,.privacy,.traffic,.network,#network-totals) {
+    color:var(--lab-green);background:none;padding:0;border:none;font:500 .8rem/1.65 ui-monospace,Menlo,monospace;
+    letter-spacing:0;margin:0;white-space:normal;overflow-wrap:anywhere;max-width:100%;
+  }
+  .lab-head .lab-side :is(.alert,.error,.blocked,.warn) {color:#ff9c91}
+  .lab-head .lab-side .monitor-top,.lab-side #network-assets,.lab-side .monitor>small:not([id]) {display:none}
+  .lab-head .lab-side .alert #network-totals {color:inherit}
+  .lab-side .lab-help {margin:7px 0 0;padding:0;border:none;background:none;display:block}
+  .lab-help summary {cursor:pointer;display:inline-flex;align-items:center;gap:9px;color:var(--lab-paper);font-size:.91rem;min-height:38px;list-style:none;font-weight:560}
+  .lab-help summary::-webkit-details-marker {display:none}
+  .lab-help summary::after {content:"";width:7px;height:7px;transform:rotate(45deg);border:solid var(--lab-green);border-width:0 1.6px 1.6px 0;margin:0 4px 4px}
+  .lab-help[open] summary::after {transform:rotate(225deg);margin-block:5px 0}
+  .lab-help ol {margin:4px 0 0;padding:0 0 0 1.4rem;max-width:39ch;font-size:.91rem;line-height:1.5;text-align:left;color:var(--lab-muted)}
+  .lab-help li::marker {color:var(--lab-green)}
+  body main {padding-block:0 48px}
+  main :is(.panel,.section,.controls,.chart,.metric,.result-card,.proof,.results-card) {border-radius:14px}
+  main :is(.panel,.section) {background:var(--lab-panel);border-color:var(--lab-line);padding:clamp(16px,1.65vw,26px)}
+  main h2,main .panel-title {font-size:clamp(1.18rem,1.58vw,1.46rem);line-height:1.25;letter-spacing:-.025em;font-weight:650}
+  main :is(input[type=number],input[type=text],select,textarea) {border-radius:8px;border-color:#445051;background:#111617;color:var(--lab-paper);caret-color:var(--lab-green)}
+  main :is(input[type=number],input[type=text],select) {min-height:42px}
+  main :is(input,textarea,select):focus {border-color:var(--lab-green)}
+  body :focus-visible {outline:2px solid var(--lab-green);outline-offset:3px}
+  main input[type=range] {cursor:ew-resize;accent-color:var(--lab-green)}
+  main button {border-radius:8px}
+  main button.primary {border-color:transparent;background:var(--lab-green);color:#10241a;font-weight:670}
+  main button.primary:enabled:hover {color:#101916;background:#baf7d6}
+  main button:disabled {cursor:not-allowed}
+  main :is(output,.numeric,td) {font-variant-numeric:tabular-nums}
+  main :is(.panel,.section):focus-within {border-color:#557969}
+  @media (max-width:940px) {
+    body .lab-head {display:block;padding-block:22px 15px}
+    .lab-side {text-align:left;max-width:none;margin-top:10px}
+    .lab-side .lab-help {margin:0}
+    .lab-help ol {max-width:none}
+    .lab-head .lab-side :is(.monitor,.meter,.privacy,.traffic,.network,#network-totals) {font-size:.75rem;text-align:left}
+  }
+  @media (max-width:640px) {
+    body .lab-nav {gap:12px;min-height:58px}
+    .lab-nav a:first-child {font-size:1rem;gap:6px}
+    .lab-nav a:first-child svg {width:25px}
+    .lab-nav a {font-size:.81rem}
+    .lab-nav .issue,.lab-nav .handle {display:none}
+    .lab-head .lab-deck {font-size:.94rem;margin-top:8px}
+    main :is(input[type=number],input[type=text],select,textarea) {font-size:16px}
+    main :is(.panel,.section) {padding:14px}
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    main button,.lab-nav a,.lab-help summary::after {transition:color .14s,background-color .15s,border-color .15s,transform .16s var(--lab-ease)}
+    main button:enabled:active {transform:scale(.965)}
+    main :is(.panel,.section) {transition:border-color .18s}
+    .lab-help[open] ol {animation:lab-in .22s var(--lab-ease)}
+    @keyframes lab-in {from {opacity:.55;transform:translateY(-5px)}}
+  }
+}
+@media print { .lab-help {display:none} }
+@media screen {
+  body main,body main.wrap,body .lab-head,body footer.wrap {width:min(91%,1300px);padding-inline:0;max-width:none}
+  body main,body main.wrap {padding-top:0}
+  body main > :first-child:not(.column) {margin-top:0}
+  body .lab-head > div {display:block;margin:0;padding:0;max-width:none}
+  body .lab-head .lab-side {max-width:40%}
+  .lab-head .lab-side :is(#network-online,#network-assets) {font-size:.75rem}
+  .lab-side .lab-help[open] {color:var(--lab-muted)}
+  main label:has(>select) {min-width:0;grid-template-columns:minmax(0,1fr)}
+  main select {min-width:0;width:100%;max-width:100%}
+  main .tab-list button {border-radius:0}
+  main .tab-list button:hover {color:var(--lab-green)}
+  main :is(.drop,.drop-zone,.file-button):focus-within {border-color:var(--lab-green)}
+  main .file-button:focus-within {outline:2px solid var(--lab-green);outline-offset:4px}
+  main .drop,main .migrator .drop-zone {padding:26px 12px;border-radius:12px;background:#131a19}
+  main .drop.dragging,main .migrator .drop-zone.dragging {background:#223e32;border-color:var(--lab-green)}
+  main .samples button[aria-pressed=true] {background:#213e32;border-color:var(--lab-green)}
+  main .samples button:hover {border-color:var(--lab-green)}
+  main :is(.metric,.controls,.chart) {font-variant-numeric:tabular-nums}
+  @media (max-width:940px) {
+    body .lab-head .lab-side {max-width:100%;margin-top:10px}
+    body .lab-head h1 {overflow-wrap:anywhere}
+  }
+  @media(max-width:480px) {
+    main .migrator,main .audit-grid {grid-template-columns:minmax(0,1fr)}
+    main .tab-list {gap:4px}
+    main .tab-list button {flex:1;font-size:.85rem}
+    main .fields:has(#renewal) {grid-template-columns:1fr}
+  }
+}
+.lab-help .lab-network {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--lab-line);padding-top:12px;margin:16px 0 4px}
+.lab-help .lab-network h2 {font-size:.88rem;margin:0;letter-spacing:0}
+.lab-help #network-assets {display:block;overflow-wrap:anywhere}
+.lab-help>small {font-size:.79rem}
+  
+  /* Episode-specific workspace */
+  @media screen {
+    :root { --lab-green:#6beacb; --lab-ink:#081824; --lab-panel:#112734 }
+    body .lab-nav a:first-child svg {fill:var(--lab-green)}
+    .lab-head h1 em {color:var(--lab-green)}
+    
+    :root {--lab-line:#294754}
+    .lab-head h1 em {font-style:normal;font-family:inherit;font-weight:640}
+    .floorplan {margin:14px 0 8px;background:#091c2b;border-radius:9px;padding:6px}
+    .floorplan #wall-map {width:100%;display:block;height:auto}
+    #wall-map text {fill:#c3e3eb;font:14px ui-monospace,monospace}
+    #path-note {font:500 .82rem/1.5 ui-monospace,monospace;color:#a3eedf;padding:5px 10px 9px}
+    .metric {background:#133042;border:1px solid #2e4b5b}
+    .grid .section {border-radius:8px}
+    .grid .section:has(#walls) {background:#0e2534}
+    .topology label:has(input:checked) {color:var(--lab-green)}
+
+  }
 </style>
 </head>
 <body>
-<header><div class="mast"><div class="brand"><i aria-hidden="true"></i>Zero Myth Lab</div>
-  <div class="monitor" role="status">Outbound requests: 0 · Bytes uploaded: 0 B<span id="network-detail"></span></div>
-</div></header>
-<main class="wrap">
-  <section class="hero">
-    <p class="eyebrow">Home network audit</p>
-    <h1>Household Mbps &amp;<br> Wi-Fi Wall-Loss Simulator</h1>
-    <p>Size your internet plan, see what happens after two walls, and compare mesh relays with a wired access point. Free to use offline. No account required.</p>
-  </section>
+  <nav class="wrap lab-nav" aria-label="Zero Myth Lab">
+    <a href="https://yoxm.github.io/#ep09" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 48 36" aria-hidden="true"><path d="M7 2h36l-4 8-23 16h22l-4 8H0l4-8 23-16H3zM24 22l19-13-6 13z"/></svg>Zero Myth Lab<span class="issue">EP 09</span></a>
+    <a href="https://www.youtube.com/@ZeroMythLabs" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+    <a href="https://x.com/yooeyou" target="_blank" rel="noopener noreferrer">X<span class="handle">&nbsp;@yooeyou</span> ↗</a>
+  </nav>
+
+<header class="lab-head">
+    <div class="lab-copy">
+      <h1>Wi-Fi <em>simulator</em></h1>
+      <p class="lab-deck">Estimate household bandwidth, compare internet plans and see how walls affect your signal.</p>
+    </div>
+    <div class="lab-side">
+      <div class="monitor" role="status">Outbound requests: 0 · Bytes uploaded: 0 B<span id="network-detail"></span></div>
+      <details class="lab-help">
+        <summary>How to use</summary>
+        <ol><li>Enter the activities running at the same time.</li><li>Compare the monthly prices after promotions end.</li><li>Change wall materials and compare mesh with wired access points.</li></ol>
+      </details>
+    </div>
+  </header>
+  <main class="wrap">
+  
   <div class="metrics" aria-label="Audit results">
     <div class="metric"><strong id="steady">51.3 Mbps</strong><small>Typical concurrent load</small></div>
     <div class="metric"><strong id="burst">65.8 Mbps</strong><small>Modeled burst</small></div>
     <div class="metric savings"><strong id="savings">$3,000.00</strong><small>5-year plan savings</small></div>
   </div>
   <div class="grid">
+    <section class="section">
+      <h2>Wall Count &amp; Material RF Attenuation</h2>
+      <p class="sub">Model the same wall construction across a ten-meter room link.</p>
+      <label class="range-label" for="walls">Wall count <output id="wall-count" for="walls">2</output></label>
+      <input type="range" id="walls" min="0" max="4" value="2">
+      <label>Wall material<select id="material"></select></label>
+      <figure class="floorplan">
+        <svg id="wall-map" viewBox="0 0 480 185" role="img" aria-label="Signal between router and device"></svg>
+        <figcaption id="path-note"></figcaption>
+      </figure>
+      <svg id="rf-chart" viewBox="0 0 480 166" role="img" aria-label="Wall attenuation by frequency"></svg>
+      <details><summary>RF model and sources</summary><p>Episode coefficients informed by NISTIR 6055 and ITU-R P.2040-3. Total path loss adds the episode’s ten-meter free-space reference. Remaining power is relative to the wall-free path. Actual results depend on thickness, coatings, placement and interference.</p></details>
+    </section>
+    <section class="section">
+      <h2>Backhaul Topology</h2>
+      <fieldset class="topology"><legend>How the room gets its connection</legend>
+        <label><input type="radio" name="topology" id="wireless" value="wireless" checked> Wireless Half-Duplex Mesh</label>
+        <label><input type="radio" name="topology" id="wired" value="wired"> Wired Cat6 / MoCA 2.5 Access Point</label>
+      </fieldset>
+      <label class="range-label" for="hops">Wireless relay hops <output id="hop-count" for="hops">2</output></label>
+      <input type="range" id="hops" min="0" max="3" value="2">
+      <label>Client Wi-Fi band<select id="band"><option value="0">2.4 GHz</option><option value="1" selected>5 GHz</option><option value="2">6 GHz</option></select></label>
+      <svg id="speed-chart" viewBox="0 0 480 261" role="img" aria-label="Relay, room and internet throughput ceilings"></svg>
+      <p class="callout" id="speed-note"></p>
+      <details><summary>Room speed model</summary><p>The relay reference uses the supplied hop scenario and a 0.84 per-hop weak-link factor. For the client path, the illustration starts at 180 Mbps on 2.4 GHz or 640 Mbps on 5/6 GHz and scales by 2 to the power of −(wall dB / 18). The smaller client or relay ceiling limits local speed. Place the wired AP in the target room to bypass the modeled wall and relay path. Internet downloads are additionally capped by the selected plan.</p></details>
+    </section>
     <section class="section">
       <h2>Evening household load</h2>
       <p class="sub">Start with four people and change what runs at the same time.</p>
@@ -91,28 +273,7 @@
       </fieldset>
       <p class="callout" id="bill-note"></p>
     </section>
-    <section class="section">
-      <h2>Wall Count &amp; Material RF Attenuation</h2>
-      <p class="sub">Model the same wall construction across a ten-meter room link.</p>
-      <label class="range-label" for="walls">Wall count <output id="wall-count" for="walls">2</output></label>
-      <input type="range" id="walls" min="0" max="4" value="2">
-      <label>Wall material<select id="material"></select></label>
-      <svg id="rf-chart" viewBox="0 0 480 166" role="img" aria-label="Wall attenuation by frequency"></svg>
-      <details><summary>RF model and sources</summary><p>Episode coefficients informed by NISTIR 6055 and ITU-R P.2040-3. Total path loss adds the episode’s ten-meter free-space reference. Remaining power is relative to the wall-free path. Actual results depend on thickness, coatings, placement and interference.</p></details>
-    </section>
-    <section class="section">
-      <h2>Backhaul Topology</h2>
-      <fieldset class="topology"><legend>How the room gets its connection</legend>
-        <label><input type="radio" name="topology" id="wireless" value="wireless" checked> Wireless Half-Duplex Mesh</label>
-        <label><input type="radio" name="topology" id="wired" value="wired"> Wired Cat6 / MoCA 2.5 Access Point</label>
-      </fieldset>
-      <label class="range-label" for="hops">Wireless relay hops <output id="hop-count" for="hops">2</output></label>
-      <input type="range" id="hops" min="0" max="3" value="2">
-      <label>Client Wi-Fi band<select id="band"><option value="0">2.4 GHz</option><option value="1" selected>5 GHz</option><option value="2">6 GHz</option></select></label>
-      <svg id="speed-chart" viewBox="0 0 480 261" role="img" aria-label="Relay, room and internet throughput ceilings"></svg>
-      <p class="callout" id="speed-note"></p>
-      <details><summary>Room speed model</summary><p>The relay reference uses the supplied hop scenario and a 0.84 per-hop weak-link factor. For the client path, the illustration starts at 180 Mbps on 2.4 GHz or 640 Mbps on 5/6 GHz and scales by 2 to the power of −(wall dB / 18). The smaller client or relay ceiling limits local speed. Place the wired AP in the target room to bypass the modeled wall and relay path. Internet downloads are additionally capped by the selected plan.</p></details>
-    </section>
+
   </div>
   <section class="section" id="checklist">
     <h2>Home Fix Checklist</h2>
@@ -213,6 +374,31 @@ function initialize() {
     if (label !== undefined) item.textContent = label;
     svg.append(item);
   }
+  function drawRoom(input, result) {
+    const map = id("wall-map");
+    map.replaceChildren();
+    const band = result.walls[input.band];
+    const step = 340 / (input.walls + 1);
+    const loss = band.wallLoss / Math.max(1, input.walls);
+    element(map,"rect",{x:6,y:8,width:468,height:168,rx:5,fill:"#091c2b",stroke:"#52707c"});
+    for (let i=0; i<=input.walls; i++) {
+      const x = 70 + i * step;
+      const strength = Math.max(0.035, Math.pow(10, -loss*i/20));
+      element(map,"rect",{x,y:20,width:step,height:140,fill:"#42dfc1",opacity:.47*strength});
+      for(let r=0;r<step-12;r+=22) {
+        const a = x+r;
+        element(map,"path",{d:"M"+a+" 32q22 55 0 110",stroke:"#8bfce4",fill:"none",opacity:.65*strength});
+      }
+      if (i>0) element(map,"rect",{x:x-4,y:13,width:8,height:154,rx:2,fill:"#c1d4dc"});
+    }
+    element(map,"path",{d:"M46 90H432",stroke:"#d0ece4","stroke-dasharray":"4 6"});
+    for (const [x,label] of [[44,"Router"],[436,"Device"]]) {
+      element(map,"circle",{cx:x,cy:90,r:9,fill:"#94ffe1",stroke:"#091c2b","stroke-width":3});
+      element(map,"text",{x,y:127,"text-anchor":"middle"},label);
+    }
+    id("path-note").textContent = band.band + " · " + band.wallLoss.toFixed(1) + " dB wall loss · " +
+      band.remaining.toPrecision(3) + "% power vs. no walls. Illustrative 10 m link.";
+  }
   function chart(svg, rows, max, left, bar, top, gap) {
     svg.replaceChildren();
     element(svg,"title",{},rows.map(row => row.name + ": " + row.value).join("; "));
@@ -236,11 +422,14 @@ function initialize() {
     if (!input) {
       results.forEach(key => { id(key).textContent = "—"; });
       id("load-note").textContent = "Enter valid values in the highlighted browser fields.";
+      id("wall-map").replaceChildren();
+      id("path-note").textContent = "";
       id("rf-chart").replaceChildren();
       id("speed-chart").replaceChildren();
       return;
     }
     const result = audit(input);
+    drawRoom(input, result);
     const palette = ["#8ed8ff","#6aebd0","#ffac83"];
     id("steady").textContent = result.steady.toFixed(1) + " Mbps";
     id("burst").textContent = result.burst.toFixed(1) + " Mbps";
