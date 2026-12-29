@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none';">
+<title>Household Mbps & Wi-Fi Wall-Loss Simulator | Zero Myth Lab</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{color-scheme:dark;--base:#101821;--surface:#15212b;--line:#324454;--ink:#f0f6fa;--muted:#aec1cb;--mint:#6aebd0;--orange:#ffac83;--blue:#8ed8ff}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(ellipse at 80% 0,#183740,transparent 46%),var(--base);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+  header{position:sticky;top:0;z-index:2;background:#101b24;border-bottom:1px solid var(--line)}
+  .mast,.wrap{width:min(1120px,calc(100% - 36px));margin:auto}
+  .mast{display:flex;align-items:center;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;padding:13px 0}
+  .brand,.eyebrow,.monitor,.metric small{font:700 12px/1.4 ui-monospace,monospace;letter-spacing:.085em;text-transform:uppercase}
+  .brand{display:flex;align-items:center;gap:10px}.brand i{width:13px;height:13px;border:2px solid var(--mint);transform:rotate(45deg)}
+  .monitor{color:var(--mint);letter-spacing:.025em;text-transform:none}.monitor span{display:block;color:var(--muted)}
+  .hero{padding:48px 0 23px}.eyebrow{color:var(--mint);margin:0 0 10px}
+  h1,h2,h3,p{margin:0 0 12px} h1{font-size:clamp(35px,6vw,69px);line-height:1.01;max-width:850px;letter-spacing:-.064em} h2{font-size:clamp(23px,3vw,31px);line-height:1.14;letter-spacing:-.035em} h3{font-size:18px}
+  .hero p:last-child,.sub,details,footer{color:var(--muted)} .hero p:last-child{max-width:65ch}
+  .metrics,.grid{display:grid;gap:14px}.metrics{grid-template-columns:repeat(3,1fr);margin-bottom:14px}
+  .metric,.section{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:clamp(15px,2.35vw,25px);min-width:0}
+  .metric strong{display:block;font-size:clamp(23px,4vw,45px);line-height:1.12;letter-spacing:-.06em;font-variant-numeric:tabular-nums;margin-bottom:4px;overflow-wrap:anywhere}
+  .metric small{color:var(--muted);display:block}.savings strong{color:var(--mint)}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.section{margin-bottom:14px}.grid>.section{height:calc(100% - 14px)}
+  fieldset{border:0;padding:0;margin:0 0 14px;min-width:0} legend{font-weight:700;margin-bottom:6px;padding:0}
+  label{display:block;font-weight:620;font-size:14px} .inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+  input[type=number],select{display:block;margin-top:4px;width:100%;background:#0b131c;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit}
+  input[type=range]{width:100%;accent-color:var(--mint);margin:7px 0 14px} input[type=radio]{accent-color:var(--mint)}
+  :focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+  .range-label{display:flex;justify-content:space-between;gap:12px}.range-label output{color:var(--mint)}
+  .topology{display:grid;gap:7px;margin-bottom:12px}.sub{font-size:14px}
+  .callout{background:#101a23;border-left:3px solid var(--mint);padding:10px 12px;margin:13px 0 0}
+  svg{display:block;width:100%;overflow:visible;margin:17px 0 12px} svg text{font:600 14px system-ui,sans-serif;fill:var(--ink)}
+  .row{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+  button{color:var(--ink);background:#1c303c;border:1px solid #426372;border-radius:8px;padding:9px 13px;font:inherit;font-weight:700;cursor:pointer}
+  button.primary{background:var(--mint);color:#092925;border-color:var(--mint)}
+  details{margin-top:12px;font-size:14px} summary{cursor:pointer;color:var(--blue)}
+  ol{padding-left:22px} li{margin:0 0 10px} footer{padding:0 0 30px;font-size:13px}
+  [hidden]{display:none!important}
+  @media(max-width:770px){.grid{grid-template-columns:1fr}.grid>.section{height:auto}}
+  @media(max-width:560px){.metrics{gap:6px}.metric{padding:10px 7px}.metric small{font-size:10px;letter-spacing:0}.metric strong{font-size:clamp(18px,5.4vw,29px)} .hero{padding-top:31px}}
+  @page{size:auto;margin:16mm}
+  @media print{
+    :root{color-scheme:light} body{color:#111;background:#fff;font:11pt/1.4 system-ui,sans-serif}
+    header,.hero,.metrics,.grid,.row,footer,#audit-status{display:none!important}
+    .wrap{width:auto}.section{background:none;border:0;padding:0}.sub{color:#444}
+    #checklist li{break-inside:avoid;margin-bottom:12px} #checklist ol{margin:12px 0} #checklist .callout{background:none;border-color:#111}
+  }
+</style>
+</head>
+<body>
+<header><div class="mast"><div class="brand"><i aria-hidden="true"></i>Zero Myth Lab</div>
+  <div class="monitor" role="status">Outbound requests: 0 · Bytes uploaded: 0 B<span id="network-detail"></span></div>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Home network audit</p>
+    <h1>Household Mbps &amp;<br> Wi-Fi Wall-Loss Simulator</h1>
+    <p>Size your internet plan, see what happens after two walls, and compare mesh relays with a wired access point. Free to use offline. No account required.</p>
+  </section>
+  <div class="metrics" aria-label="Audit results">
+    <div class="metric"><strong id="steady">51.3 Mbps</strong><small>Typical concurrent load</small></div>
+    <div class="metric"><strong id="burst">65.8 Mbps</strong><small>Modeled burst</small></div>
+    <div class="metric savings"><strong id="savings">$3,000.00</strong><small>5-year plan savings</small></div>
+  </div>
+  <div class="grid">
+    <section class="section">
+      <h2>Evening household load</h2>
+      <p class="sub">Start with four people and change what runs at the same time.</p>
+      <div class="inputs">
+        <label>4K TV streams<input id="streams" type="number" min="0" max="30" step="1" value="2"></label>
+        <label>1080p calls<input id="calls" type="number" min="0" max="30" step="1" value="1"></label>
+        <label>Online games<input id="games" type="number" min="0" max="30" step="1" value="1"></label>
+        <label>Background traffic (Mbps)<input id="background" type="number" min="0" max="10000" step="0.1" value="5"></label>
+      </div>
+      <p class="callout" id="load-note"></p>
+      <details><summary>What about gaming lag?</summary><p>In the example, ping is 18 ms idle, 145 ms under load and 21 ms with SQM. Compare idle versus loaded ping on Ethernet first. Then repeat from the problem room to help isolate local Wi-Fi delay.</p></details>
+    </section>
+    <section class="section">
+      <h2>Five years of internet bills</h2>
+      <p class="sub">Compare the post-promo monthly prices on your broadband labels.</p>
+      <fieldset class="inputs"><legend>Current plan</legend>
+        <label>Download (Mbps)<input id="current-speed" type="number" min="1" max="100000" value="1000"></label>
+        <label>Monthly (USD)<input id="current-price" type="number" min="0" max="100000" step="0.01" value="95"></label>
+      </fieldset>
+      <fieldset class="inputs"><legend>Alternative plan</legend>
+        <label>Download (Mbps)<input id="alternate-speed" type="number" min="1" max="100000" value="300"></label>
+        <label>Monthly (USD)<input id="alternate-price" type="number" min="0" max="100000" step="0.01" value="45"></label>
+      </fieldset>
+      <p class="callout" id="bill-note"></p>
+    </section>
+    <section class="section">
+      <h2>Wall Count &amp; Material RF Attenuation</h2>
+      <p class="sub">Model the same wall construction across a ten-meter room link.</p>
+      <label class="range-label" for="walls">Wall count <output id="wall-count" for="walls">2</output></label>
+      <input type="range" id="walls" min="0" max="4" value="2">
+      <label>Wall material<select id="material"></select></label>
+      <svg id="rf-chart" viewBox="0 0 480 166" role="img" aria-label="Wall attenuation by frequency"></svg>
+      <details><summary>RF model and sources</summary><p>Episode coefficients informed by NISTIR 6055 and ITU-R P.2040-3. Total path loss adds the episode’s ten-meter free-space reference. Remaining power is relative to the wall-free path. Actual results depend on thickness, coatings, placement and interference.</p></details>
+    </section>
+    <section class="section">
+      <h2>Backhaul Topology</h2>
+      <fieldset class="topology"><legend>How the room gets its connection</legend>
+        <label><input type="radio" name="topology" id="wireless" value="wireless" checked> Wireless Half-Duplex Mesh</label>
+        <label><input type="radio" name="topology" id="wired" value="wired"> Wired Cat6 / MoCA 2.5 Access Point</label>
+      </fieldset>
+      <label class="range-label" for="hops">Wireless relay hops <output id="hop-count" for="hops">2</output></label>
+      <input type="range" id="hops" min="0" max="3" value="2">
+      <label>Client Wi-Fi band<select id="band"><option value="0">2.4 GHz</option><option value="1" selected>5 GHz</option><option value="2">6 GHz</option></select></label>
+      <svg id="speed-chart" viewBox="0 0 480 261" role="img" aria-label="Relay, room and internet throughput ceilings"></svg>
+      <p class="callout" id="speed-note"></p>
+      <details><summary>Room speed model</summary><p>The relay reference uses the supplied hop scenario and a 0.84 per-hop weak-link factor. For the client path, the illustration starts at 180 Mbps on 2.4 GHz or 640 Mbps on 5/6 GHz and scales by 2 to the power of −(wall dB / 18). The smaller client or relay ceiling limits local speed. Place the wired AP in the target room to bypass the modeled wall and relay path. Internet downloads are additionally capped by the selected plan.</p></details>
+    </section>
+  </div>
+  <section class="section" id="checklist">
+    <h2>Home Fix Checklist</h2>
+    <p class="sub">Zero Myth Lab · Run these checks before changing your plan or buying hardware.</p>
+    <p class="callout" id="print-summary"></p>
+    <ol>
+      <li><strong>Get a wired baseline.</strong> Plug a capable computer into the main router. Log idle and loaded ping, download and upload. Repeat from the room where the call freezes.</li>
+      <li><strong>Check the broadband labels.</strong> Compare regular price, fees, typical download and upload, latency and any data allowance. Leave headroom for the busiest evening and big transfers.</li>
+      <li><strong>Try placement first.</strong> Move the router into the open. If using mesh, place the satellite where it still gets a strong link. Retest from the same spot.</li>
+      <li><strong>Wire the room if possible.</strong> Budget $18 for the example Cat6 run and $110 for the AP. If you already have suitable connected coax, compare a MoCA 2.5 adapter pair at the episode’s illustrative $110 before any additional equipment.</li>
+      <li><strong>Test queue management.</strong> If wired ping jumps under load, check for SQM with CAKE or fq_codel. Enable it on a supported router and repeat the same loaded test.</li>
+      <li><strong>Confirm the fix.</strong> Repeat the call or game in the problem room with other devices active. Compare wired and room results before switching plans.</li>
+    </ol>
+    <div class="row"><button type="button" class="primary" id="print">Print Checklist</button><button type="button" id="export">Export Local Audit JSON</button><button type="button" id="reset">Reset example</button></div>
+    <p id="audit-status" class="sub" role="status"></p>
+  </section>
+  <footer>The hosted page has an initial document load. Audit inputs are processed in this tab.</footer>
+</main>
+<script id="model-data" type="application/json">
+{"source":"EP09 episode model | NISTIR 6055 / ITU-R P.2040-3","activities":{"streamTypical":20.0,"streamBurst":25.0,"callDown":3.8,"gameTypical":2.5,"gameBurst":4.0,"backgroundBurstFactor":1.6},"months":60,"materials":[{"name":"Drywall","loss":[3.0,4.5,5.5]},{"name":"Wood","loss":[4.0,6.5,8.0]},{"name":"Low-E Glass","loss":[7.0,11.0,13.5]},{"name":"Brick","loss":[9.0,15.0,18.0]},{"name":"Concrete","loss":[14.0,23.0,27.0]}],"pathLoss":[60.04,66.76,68.0],"weakLinkFactor":0.84,"hops":[{"delay":0.0},{"delay":6.2},{"delay":17.5},{"delay":36.0}],"wired":{"goodput":640.0,"delay":0.4}}
+</script>
+<script id="audit-code">
+"use strict";
+
+const MODEL = JSON.parse(document.getElementById("model-data").textContent);
+const money = new Intl.NumberFormat("en-US", {style:"currency",currency:"USD"});
+const one = number => Number(number.toFixed(1));
+const bands = ["2.4 GHz", "5 GHz", "6 GHz"];
+const percent = loss => 100 * 10 ** (-loss / 10);
+
+function audit(input) {
+  const activity = MODEL.activities;
+  const common = input.calls * activity.callDown;
+  const steady = one(input.streams * activity.streamTypical + common + input.games * activity.gameTypical + input.background);
+  const burst = one(input.streams * activity.streamBurst + common + input.games * activity.gameBurst + input.background * activity.backgroundBurstFactor);
+  const currentCents = Math.round(input.currentPrice * 100) * MODEL.months;
+  const alternateCents = Math.round(input.alternatePrice * 100) * MODEL.months;
+  const walls = MODEL.materials[input.material].loss.map((perWall, i) => {
+    const wallLoss = perWall * input.walls;
+    return {band:bands[i],wallLoss, pathLoss:Math.round((MODEL.pathLoss[i] + wallLoss)*100)/100,remaining:percent(wallLoss)};
+  });
+  const relay = MODEL.hops.map((reference, hop) => ({
+    hop, airtime:100 * 0.5 ** hop,
+    goodput:one(MODEL.wired.goodput * 0.5 ** hop * MODEL.weakLinkFactor ** hop),
+    delay:reference.delay
+  }));
+  const selected = input.topology === "wired" ? MODEL.wired : relay[input.hops];
+  const openClient = input.band === 0 ? 180 : MODEL.wired.goodput;
+  const client = input.topology === "wired" ? openClient : openClient * 2 ** (-walls[input.band].wallLoss / 18);
+  const room = one(Math.min(selected.goodput, client));
+  const currentInternet = Math.min(room,input.currentSpeed);
+  const alternateInternet = Math.min(room,input.alternateSpeed);
+  return {steady,burst,currentCost:currentCents/100,alternateCost:alternateCents/100,
+    savings:(currentCents-alternateCents)/100,walls,relay,client:one(client),room,
+    delay:selected.delay,currentInternet,alternateInternet,planDifference:one(currentInternet-alternateInternet)};
+}
+
+function initialize() {
+  const id = name => document.getElementById(name);
+  const svgNS = id("rf-chart").namespaceURI;
+  const monitor = id("network-detail");
+  let blocked = 0;
+  const report = () => {
+    monitor.textContent = (navigator.onLine ? "Local processing" : "Browser offline") +
+      (blocked ? " · Blocked attempts: " + blocked : "");
+  };
+  const deny = () => { blocked++; report(); };
+  window.fetch = () => { deny(); return Promise.reject(new TypeError("Connection blocked")); };
+  window.XMLHttpRequest.prototype.send = function () { deny(); throw new DOMException("Connection blocked", "SecurityError"); };
+  if (navigator.sendBeacon) navigator.sendBeacon = () => { deny(); return false; };
+  document.addEventListener("securitypolicyviolation", event => { if (event.effectiveDirective === "connect-src") deny(); });
+  window.addEventListener("online", report);
+  window.addEventListener("offline", report);
+  report();
+
+  MODEL.materials.forEach(({name}, i) => {
+    const option = document.createElement("option");
+    option.value = i;
+    option.textContent = name;
+    id("material").append(option);
+  });
+  id("material").value = "3";
+  const fields = ["streams","calls","games","background","current-speed","current-price","alternate-speed","alternate-price","walls","hops","band","material"];
+  const numbers = fields.map(id);
+  const defaults = numbers.map(field => field.value);
+  const read = () => {
+    const values = numbers.map(field => {
+      const value = Number(field.value);
+      return field.value !== "" && field.validity.valid ? value : null;
+    });
+    if (values.includes(null)) return null;
+    const [streams,calls,games,background,currentSpeed,currentPrice,alternateSpeed,alternatePrice,walls,hops,band,material] = values;
+    return {streams,calls,games,background,currentSpeed,currentPrice,alternateSpeed,alternatePrice,walls,hops,band,material,topology:id("wired").checked ? "wired" : "wireless"};
+  };
+  function element(svg, name, attrs, label) {
+    const item = document.createElementNS(svgNS,name);
+    Object.entries(attrs).forEach(([key,value]) => item.setAttribute(key,value));
+    if (label !== undefined) item.textContent = label;
+    svg.append(item);
+  }
+  function chart(svg, rows, max, left, bar, top, gap) {
+    svg.replaceChildren();
+    element(svg,"title",{},rows.map(row => row.name + ": " + row.value).join("; "));
+    rows.forEach((row, i) => {
+      const y = top + i * gap;
+      element(svg,"text",{x:0,y:y+14},row.name);
+      element(svg,"rect",{x:left,y,width:bar,height:18,rx:4,fill:"#273944"});
+      element(svg,"rect",{x:left,y,width:bar*row.amount/max,height:18,rx:4,fill:row.color});
+      element(svg,"text",{x:478,y:y+14,"text-anchor":"end"},row.value);
+      if (row.detail) element(svg,"text",{x:left,y:y+39},row.detail);
+    });
+  }
+  const results = ["steady","burst","savings","load-note","bill-note","speed-note","print-summary"];
+  function render() {
+    const input = read();
+    id("export").disabled = input === null;
+    id("print").disabled = input === null;
+    id("hops").disabled = id("wired").checked;
+    id("wall-count").value = id("walls").value;
+    id("hop-count").value = id("wired").checked ? "0 (wired)" : id("hops").value;
+    if (!input) {
+      results.forEach(key => { id(key).textContent = "—"; });
+      id("load-note").textContent = "Enter valid values in the highlighted browser fields.";
+      id("rf-chart").replaceChildren();
+      id("speed-chart").replaceChildren();
+      return;
+    }
+    const result = audit(input);
+    const palette = ["#8ed8ff","#6aebd0","#ffac83"];
+    id("steady").textContent = result.steady.toFixed(1) + " Mbps";
+    id("burst").textContent = result.burst.toFixed(1) + " Mbps";
+    id("savings").textContent = money.format(result.savings);
+    id("load-note").textContent = result.steady.toFixed(1) + " Mbps is " +
+      (100*result.steady/input.currentSpeed).toFixed(2) + "% of your current download tier. " +
+      (result.burst >= input.alternateSpeed ? "The alternative has no modeled burst headroom." : "The alternative has modeled download headroom. Check upload separately.");
+    id("bill-note").textContent = money.format(result.currentCost) + " current · " +
+      money.format(result.alternateCost) + " alternative over 60 months. Add local fees and equipment separately.";
+    chart(id("rf-chart"),result.walls.map((row,i) => ({
+      name:row.band,amount:row.wallLoss,color:palette[i],
+      value:row.wallLoss.toFixed(1)+" dB wall loss",
+      detail:row.pathLoss.toFixed(2)+" dB total · "+(row.remaining < .01 ? row.remaining.toExponential(2) : row.remaining.toFixed(2))+"% wall-relative power"
+    })),108,81,253,3,54);
+    chart(id("speed-chart"),[...result.relay.map(row => ({
+      name:row.hop === 0 ? "Router" : "Hop "+row.hop, amount:row.goodput,
+      value:Math.round(row.goodput)+" Mbps",
+      color:input.topology === "wireless" && row.hop === input.hops ? "#ffac83" : "#678096"
+    })),{name:"Wired AP",amount:MODEL.wired.goodput,value:MODEL.wired.goodput+" Mbps",color:"#6aebd0"},
+      {name:"Room LAN",amount:result.room,value:result.room+" Mbps",color:"#8ed8ff"},
+      {name:"Current plan",amount:result.currentInternet,value:result.currentInternet+" Mbps",color:"#d4c4ff"},
+      {name:"Other plan",amount:result.alternateInternet,value:result.alternateInternet+" Mbps",color:"#d4c4ff"}
+    ],640,104,273,8,35);
+    id("speed-note").textContent = "Room LAN ceiling: "+result.room+" Mbps · +"+result.delay.toFixed(1)+
+      " ms modeled topology delay. Internet ceiling: "+result.currentInternet+" Mbps on current vs "+
+      result.alternateInternet+" Mbps on alternative ("+result.planDifference+" Mbps difference).";
+    id("print-summary").textContent = "My audit · "+result.steady.toFixed(1)+" Mbps typical · "+result.burst.toFixed(1)+
+      " Mbps burst · "+input.walls+" wall(s), "+MODEL.materials[input.material].name+" · "+
+      (input.topology === "wired" ? "wired AP" : input.hops+" wireless hop(s)")+" · "+money.format(result.savings)+" five-year plan savings.";
+  }
+  [...numbers,id("wireless"),id("wired")].forEach(field => field.addEventListener("input",render));
+  id("reset").addEventListener("click",() => {
+    numbers.forEach((field,i) => { field.value = defaults[i]; });
+    id("wireless").checked = true;
+    id("audit-status").textContent = "";
+    render();
+  });
+  id("print").addEventListener("click",() => window.print());
+  id("export").addEventListener("click",() => {
+    const input = read();
+    if (!input) return;
+    const payload = {schema:"zero-myth-wifi-audit-v1",source:MODEL.source,input,
+      assumptions:MODEL,results:audit(input),outboundRequests:0,bytesUploaded:0};
+    const local = URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)+"\n"],{type:"application/json"}));
+    const link = document.createElement("a");
+    link.href = local;
+    link.download = "wifi-wall-loss-audit.json";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(local), 1000);
+    id("audit-status").textContent = "Audit prepared for local download.";
+  });
+  render();
+}
+
+if (typeof window !== "undefined") initialize();
+</script>
+</body>
+</html>
